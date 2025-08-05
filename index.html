@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>We Count to Ten: A 10-Day Budgeting Simulation Web App</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>💰</text></svg>">
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <div class="header-main">
+                    <h1>💰 10-Day Budgeting Challenge</h1>
+                    <p>Learn personal finance through daily budgeting decisions</p>
+                    <div class="progress-indicator">
+                        <span id="current-day">Day 1</span> of 10
+                    </div>
+                </div>
+                <div class="header-actions">
+                    <button id="reset-button" class="btn btn-reset" title="Reset Simulation">
+                        🔄 Reset
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="main-content">
+        <div class="container">
+            <div id="welcome-screen" class="screen">
+                <div class="welcome-card">
+                    <h2>🎓 Welcome to Your Financial Journey!</h2>
+                    <p>You're a college student in Metro Manila. For the next 10 days, you'll receive different daily incomes and need to make smart budgeting decisions.</p>
+                    
+                    <div class="team-section">
+                        <h3>👥 Meet the Development Team</h3>
+                        <div class="team-grid">
+                            <div class="team-member">
+                                <div class="member-avatar">CD</div>
+                                <div class="member-info">
+                                    <span class="member-name">Cris Dela Cruz</span>
+                                    <span class="member-role">Lead Developer</span>
+                                </div>
+                            </div>
+                            <div class="team-member">
+                                <div class="member-avatar">RM</div>
+                                <div class="member-info">
+                                    <span class="member-name">Raphael Maagma</span>
+                                    <span class="member-role">UI/UX Designer</span>
+                                </div>
+                            </div>
+                            <div class="team-member">
+                                <div class="member-avatar">JP</div>
+                                <div class="member-info">
+                                    <span class="member-name">Jose Pastrana</span>
+                                    <span class="member-role">Backend Engineer</span>
+                                </div>
+                            </div>
+                            <div class="team-member">
+                                <div class="member-avatar">DG</div>
+                                <div class="member-info">
+                                    <span class="member-name">Daniella de Guzman</span>
+                                    <span class="member-role">Data Analyst</span>
+                                </div>
+                            </div>
+                            <div class="team-member">
+                                <div class="member-avatar">EG</div>
+                                <div class="member-info">
+                                    <span class="member-name">Eevzen Gervacio</span>
+                                    <span class="member-role">QA Engineer</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="features">
+                        <div class="feature">
+                            <span class="icon">📊</span>
+                            <p>Track daily expenses across 8 categories</p>
+                        </div>
+                        <div class="feature">
+                            <span class="icon">💡</span>
+                            <p>Get personalized feedback on your choices</p>
+                        </div>
+                        <div class="feature">
+                            <span class="icon">🎯</span>
+                            <p>Build sustainable financial habits</p>
+                        </div>
+                    </div>
+                    <button id="start-simulation" class="btn btn-primary">Start Your Journey</button>
+                </div>
+            </div>
+
+            <div id="simulation-screen" class="screen hidden">
+                <div class="simulation-layout">
+                    <div class="budget-interface">
+                        <div class="income-card">
+                            <h2>Today's Income</h2>
+                            <div class="income-amount">
+                                ₱<span id="daily-income">0</span>
+                            </div>
+                            <p class="income-source" id="income-source">Allowance + Part-time work</p>
+                        </div>
+
+                        <div class="balance-tracker">
+                            <div class="remaining-balance">
+                                Remaining: ₱<span id="remaining-balance">0</span>
+                            </div>
+                        </div>
+
+                        <div class="categories-wrapper">
+                            <h3>Allocate Your Budget</h3>
+                            <div class="categories-container" id="categories-container">
+                            </div>
+                        </div>
+
+                        <div class="submit-section">
+                            <button id="submit-budget" class="btn btn-primary" disabled>
+                                Allocate full budget to continue
+                            </button>
+                            <p class="submit-hint" id="submit-hint">Enter amounts for each category</p>
+                        </div>
+                    </div>
+
+                    <div class="chart-preview">
+                        <h3>Budget Breakdown</h3>
+                        <div class="chart-container">
+                            <canvas id="daily-chart" width="300" height="300"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="feedback-screen" class="screen hidden">
+                <div class="feedback-card">
+                    <h2>📊 Day <span id="feedback-day">1</span> Summary</h2>
+                    
+                    <div class="day-summary">
+                        <div class="summary-stats-mini">
+                            <div class="mini-stat">
+                                <span class="label">Income:</span>
+                                <span class="value">₱<span id="day-income">0</span></span>
+                            </div>
+                            <div class="mini-stat">
+                                <span class="label">Spent:</span>
+                                <span class="value">₱<span id="day-spent">0</span></span>
+                            </div>
+                            <div class="mini-stat">
+                                <span class="label">Saved:</span>
+                                <span class="value">₱<span id="day-saved">0</span></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="feedback-section" id="auto-feedback">
+                        <h3>Today's Financial Insights</h3>
+                    </div>
+
+                    <div class="action-buttons">
+                        <button id="continue-next-day" class="btn btn-primary">
+                            Continue to Next Day
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="summary-screen" class="screen hidden">
+                <div class="summary-card">
+                    <h2>🎉 Congratulations! You've completed the 10-day challenge!</h2>
+                    
+                    <div class="summary-stats">
+                        <div class="stat-card">
+                            <h3>Total Income</h3>
+                            <div class="stat-value">₱<span id="total-income">0</span></div>
+                        </div>
+                        <div class="stat-card">
+                            <h3>Total Spent</h3>
+                            <div class="stat-value">₱<span id="total-spent">0</span></div>
+                        </div>
+                        <div class="stat-card">
+                            <h3>Total Saved</h3>
+                            <div class="stat-value">₱<span id="total-saved">0</span></div>
+                        </div>
+                        <div class="stat-card">
+                            <h3>Emergency Fund</h3>
+                            <div class="stat-value">₱<span id="total-emergency">0</span></div>
+                        </div>
+                    </div>
+
+                    <div class="final-chart">
+                        <h3>Your 10-Day Spending Summary</h3>
+                        <canvas id="summary-chart" width="400" height="300"></canvas>
+                    </div>
+
+                    <div class="consolidated-reflection">
+                        <h3>🤔 Final Reflection - Looking Back at Your Journey</h3>
+                        <p class="reflection-intro">Now that you've completed 10 days of budgeting, let's reflect on your entire experience:</p>
+                        
+                        <div class="reflection-questions">
+                            <div class="question-group">
+                                <label>What patterns did you notice in your spending over the 10 days?</label>
+                                <textarea class="reflection-input" data-question="spending-patterns" placeholder="Think about which categories you consistently spent more/less on..."></textarea>
+                            </div>
+                            
+                            <div class="question-group">
+                                <label>Which days were most challenging for budgeting and why?</label>
+                                <textarea class="reflection-input" data-question="challenging-days" placeholder="Consider days with lower income or unexpected needs..."></textarea>
+                            </div>
+                            
+                            <div class="question-group">
+                                <label>How did your priorities change from Day 1 to Day 10?</label>
+                                <textarea class="reflection-input" data-question="priority-changes" placeholder="Did you become more strategic about savings, entertainment, etc.?"></textarea>
+                            </div>
+                            
+                            <div class="question-group">
+                                <label>What surprised you most about your financial decisions?</label>
+                                <textarea class="reflection-input" data-question="surprises" placeholder="Any unexpected insights about your spending habits?"></textarea>
+                            </div>
+                            
+                            <div class="question-group">
+                                <label>If you had to give advice to someone starting this challenge, what would you tell them?</label>
+                                <textarea class="reflection-input" data-question="advice" placeholder="Share your key learnings and strategies..."></textarea>
+                            </div>
+                            
+                            <div class="question-group">
+                                <label>How will you apply these lessons to your real-life budgeting?</label>
+                                <textarea class="reflection-input" data-question="real-application" placeholder="What specific changes will you make to your actual spending habits?"></textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="action-buttons">
+                        <button id="save-final-reflection" class="btn btn-primary">Save Reflection</button>
+                        <button id="export-data" class="btn btn-secondary">Export Your Data</button>
+                        <button id="restart-simulation" class="btn btn-secondary">Start New Simulation</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div id="reset-modal" class="modal hidden">
+        <div class="modal-overlay"></div>
+        <div class="modal-content">
+            <h3>🔄 Reset Simulation</h3>
+            <p>Are you sure you want to reset your progress? This will:</p>
+            <ul class="reset-warning-list">
+                <li>Delete all your daily budgets</li>
+                <li>Reset your progress back to Day 1</li>
+                <li>Clear all saved data from your browser</li>
+            </ul>
+            <p><strong>This action cannot be undone.</strong></p>
+            <div class="modal-actions">
+                <button id="cancel-reset" class="btn btn-secondary">Cancel</button>
+                <button id="confirm-reset" class="btn btn-danger">Yes, Reset Everything</button>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2025 Budgeting Simulation. Built for educational purposes by the development team.</p>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
